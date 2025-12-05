@@ -1,0 +1,47 @@
+---
+kind: Service
+apiVersion: v1
+metadata:
+ name: productcatalogue
+ labels:
+   app: productcatalogue
+spec:
+  ports:
+   port: 8020
+   targetPort: 8020
+   name: http
+  type: Nodeport 
+  selector: 
+   app: productcatalogue
+  
+
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+ name: productcatalogue
+spec:
+ replicas: 1
+ selector:
+  matchLabels:
+   app: productcatalogue
+  template:
+   metadata:
+    labels: 
+	 app: productcatalogue
+  spec:
+   containers:
+     - name: productcatalogue
+	   image: chinthalpellisreya/productcatalogue:latest
+	   ports:  
+	    - containerPort: 8020
+	   livenessProbe:
+	    httpGet:
+		 path: /healthcheck
+		 port: 8025
+		initialDelaySeconds: 30
+		periodSeconds:5
+		timeoutSeconds: 1
+		
+		 
+   
